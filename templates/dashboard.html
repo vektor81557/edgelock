@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}— Dashboard{% endblock %}
+
+{% block content %}
+<div style="max-width: 960px; margin: 2rem auto; padding: 0 1rem;">
+
+    <!-- Header row -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h2 style="font-size: 1.4rem; color: #f1f5f9;">Welcome back, {{ user.username }}</h2>
+            <p style="color: #64748b; font-size: 0.85rem; margin-top: 0.3rem;">
+                {{ entries.count }} journal entr{{ entries.count|pluralize:"y,ies" }} recorded
+            </p>
+        </div>
+        <a href="{% url 'journal_upload' %}" style="
+            background: #7c6ff7;
+            color: #fff;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        ">+ Upload Chart</a>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div style="margin-bottom: 1.5rem;">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Empty state -->
+    {% if not entries %}
+    <div style="
+        background: #1a1d27;
+        border: 1px dashed #2d3148;
+        border-radius: 12px;
+        padding: 4rem 2rem;
+        text-align: center;
+    ">
+        <div style="font-size: 2.5rem;">📈</div>
+        <p style="color: #94a3b8; margin-top: 1rem;">No journal entries yet.</p>
+        <a href="{% url 'journal_upload' %}" style="
+            display: inline-block;
+            margin-top: 1rem;
+            color: #7c6ff7;
+            text-decoration: none;
+            font-size: 0.9rem;
+        ">Upload your first chart →</a>
+    </div>
+
+    {% else %}
+
+    <!-- Journal cards grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+        {% for entry in entries %}
+        <div style="
+            background: #1a1d27;
+            border: 1px solid #2d3148;
+            border-radius: 12px;
+            overflow: hidden;
+        ">
+            <!-- Chart image -->
+            <div style="width: 100%; height: 180px; overflow: hidden; background: #0f1117;">
+                <img
+                    src="{{ entry.image.url }}"
+                    alt="{{ entry.title }}"
+                    style="width: 100%; height: 100%; object-fit: cover;"
+                >
+            </div>
+
+            <!-- Card body -->
+            <div style="padding: 1rem;">
+                <h3 style="font-size: 1rem; color: #f1f5f9; margin-bottom: 0.4rem;">
+                    {{ entry.title }}
+                </h3>
+                <p style="font-size: 0.82rem; color: #64748b; margin-bottom: 0.75rem;">
+                    {{ entry.uploaded_at|date:"N j, Y · g:i A" }}
+                </p>
+                <p style="font-size: 0.875rem; color: #94a3b8; line-height: 1.5;">
+                    {{ entry.note }}
+                </p>
+
+                <!-- Delete button -->
+                <form method="post" action="{% url 'journal_delete' entry.pk %}"
+                      onsubmit="return confirm('Delete this entry?');"
+                      style="margin-top: 1rem;">
+                    {% csrf_token %}
+                    <button type="submit" style="
+                        background: transparent;
+                        border: 1px solid #450a0a;
+                        color: #fca5a5;
+                        padding: 0.4rem 0.9rem;
+                        border-radius: 6px;
+                        font-size: 0.8rem;
+                        cursor: pointer;
+                    ">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Sign out -->
+    <div style="margin-top: 3rem; text-align: right;">
+        <a href="{% url 'logout' %}" style="color: #64748b; font-size: 0.85rem; text-decoration: none;">
+            Sign out
+        </a>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block title %}— My Rules{% endblock %}
+
+{% block content %}
+
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h2 style="margin-bottom: 0.3rem;">Trading Rules</h2>
+            <p style="color: #64748b; font-size: 0.85rem;">
+                {{ rules.count }} rule{{ rules.count|pluralize }} defined
+            </p>
+        </div>
+        <a href="{% url 'rule_create' %}" style="
+            background: #7c6ff7;
+            color: #fff;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        ">+ New Rule</a>
+    </div>
+
+    <!-- Empty state -->
+    {% if not rules %}
+    <div style="
+        background: #1a1d27;
+        border: 1px dashed #2d3148;
+        border-radius: 12px;
+        padding: 4rem 2rem;
+        text-align: center;
+    ">
+        <div style="font-size: 2.5rem;">📋</div>
+        <p style="color: #94a3b8; margin-top: 1rem;">No rules created yet.</p>
+        <a href="{% url 'rule_create' %}" style="
+            display: inline-block;
+            margin-top: 1rem;
+            color: #7c6ff7;
+            text-decoration: none;
+            font-size: 0.9rem;
+        ">Create your first rule →</a>
+    </div>
+
+    {% else %}
+
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for rule in rules %}
+        <div style="
+            background: #1a1d27;
+            border: 1px solid #2d3148;
+            border-left: 4px solid {% if rule.is_locked %}#7c6ff7{% else %}#2d3148{% endif %};
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+        ">
+
+            <!-- Status row -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                    <!-- Lock badge -->
+                    <span style="
+                        font-size: 0.75rem;
+                        font-weight: 600;
+                        padding: 0.25rem 0.65rem;
+                        border-radius: 20px;
+                        background: {% if rule.is_locked %}#3b1f6e{% else %}#1e3a5f{% endif %};
+                        color: {% if rule.is_locked %}#c4b5fd{% else %}#93c5fd{% endif %};
+                    ">
+                        {% if rule.is_locked %}Locked{% else %}Editable{% endif %}
+                    </span>
+
+                    <!-- Days remaining pill -->
+                    {% if rule.is_locked %}
+                    <span style="
+                        font-size: 0.75rem;
+                        padding: 0.25rem 0.65rem;
+                        border-radius: 20px;
+                        background: #1c1a10;
+                        border: 1px solid #3d3510;
+                        color: #fcd34d;
+                    ">
+                        {{ rule.days_remaining }} day{{ rule.days_remaining|pluralize }} remaining
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Dates -->
+                <div style="text-align: right;">
+                    <span style="font-size: 0.78rem; color: #475569;">
+                        Created {{ rule.created_at|date:"N j, Y" }}
+                    </span>
+                    {% if rule.is_locked and rule.lock_date %}
+                    <br>
+                    <span style="font-size: 0.75rem; color: #3d3510;">
+                        Locked {{ rule.lock_date|date:"N j, Y" }}
+                        &middot; unlocks {{ rule.lock_date|date:"N j, Y" }}
+                    </span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Main rule -->
+            <p style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.3rem; letter-spacing: 0.05em;">
+                MAIN RULE
+            </p>
+            <p style="font-size: 0.95rem; color: #f1f5f9; line-height: 1.6;">
+                {{ rule.main_rule }}
+            </p>
+
+            <!-- Alternative rule -->
+            {% if rule.alternative_rule %}
+            <p style="font-size: 0.75rem; color: #64748b; margin-top: 1rem; margin-bottom: 0.3rem; letter-spacing: 0.05em;">
+                ALTERNATIVE
+            </p>
+            <p style="font-size: 0.875rem; color: #94a3b8; line-height: 1.6;">
+                {{ rule.alternative_rule }}
+            </p>
+            {% endif %}
+
+            <!-- Actions -->
+            {% if not rule.is_locked %}
+            <div style="display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap;">
+
+                <a href="{% url 'rule_edit' rule.pk %}" style="
+                    border: 1px solid #2d3148;
+                    color: #94a3b8;
+                    padding: 0.4rem 0.9rem;
+                    border-radius: 6px;
+                    font-size: 0.8rem;
+                    text-decoration: none;
+                ">Edit</a>
+
+                <form method="post" action="{% url 'rule_lock' rule.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" style="
+                        background: #3b1f6e;
+                        border: 1px solid #5b3fa0;
+                        color: #c4b5fd;
+                        padding: 0.4rem 0.9rem;
+                        border-radius: 6px;
+                        font-size: 0.8rem;
+                        cursor: pointer;
+                    ">Lock Rule</button>
+                </form>
+
+                <form method="post" action="{% url 'rule_delete' rule.pk %}"
+                      onsubmit="return confirm('Delete this rule?');">
+                    {% csrf_token %}
+                    <button type="submit" style="
+                        background: transparent;
+                        border: 1px solid #450a0a;
+                        color: #fca5a5;
+                        padding: 0.4rem 0.9rem;
+                        border-radius: 6px;
+                        font-size: 0.8rem;
+                        cursor: pointer;
+                    ">Delete</button>
+                </form>
+
+            </div>
+
+            {% else %}
+
+            <!-- Locked state footer -->
+            <div style="
+                margin-top: 1.25rem;
+                padding: 0.75rem 1rem;
+                background: #110e1f;
+                border: 1px solid #2d1f4e;
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                gap: 0.6rem;
+            ">
+                <span style="font-size: 1rem;">🔒</span>
+                <p style="font-size: 0.8rem; color: #6d5fa8; line-height: 1.5;">
+                    This rule is locked until
+                    <strong style="color: #a78bfa;">
+                        {% if rule.lock_date %}
+                            {{ rule.lock_date|date:"N j, Y" }}
+                        {% endif %}
+                    </strong>.
+                    It will automatically unlock after 30 days.
+                </p>
+            </div>
+
+            {% endif %}
+
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'dashboard' %}" style="color: #64748b; font-size: 0.85rem; text-decoration: none;">
+            ← Back to dashboard
+        </a>
+    </div>
+
+{% endblock %}

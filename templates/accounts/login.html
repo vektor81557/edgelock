@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}— Login{% endblock %}
+
+{% block content %}
+
+<!-- Branding -->
+<div style="text-align: center; margin-bottom: 2rem;">
+    <img
+        src="{% static 'images/logo.png' %}"
+        alt="EdgeLock Logo"
+        style="width: 220px; margin-bottom: 1rem;"
+    >
+    <p style="color: #7c6ff7; font-size: 0.9rem; font-weight: 500;">
+        Trade with discipline. Every time.
+    </p>
+    <p style="
+        color: #64748b;
+        font-size: 0.82rem;
+        line-height: 1.7;
+        margin-top: 1rem;
+        max-width: 340px;
+        margin-left: auto;
+        margin-right: auto;
+    ">
+        EdgeLock helps traders build consistency by locking in their rules,
+        tracking how well they follow them, and measuring discipline over time —
+        one session at a time.
+    </p>
+</div>
+
+<!-- Login card -->
+<div class="card">
+    <h2 style="margin-bottom: 1.25rem;">Sign in</h2>
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" name="username" id="username" required autofocus>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" required>
+        </div>
+
+        <button type="submit" class="btn">Sign In</button>
+    </form>
+
+    <p class="link-text" style="margin-top: 1.2rem;">
+        Don't have an account? <a href="{% url 'register' %}">Register</a>
+    </p>
+</div>
+
+{% endblock %}

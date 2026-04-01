@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgeLock {% block title %}{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f1117;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: #1a1d27;
+            border-bottom: 1px solid #2d3148;
+            padding: 0 2rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-brand {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #7c6ff7;
+            letter-spacing: 1px;
+        }
+
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            margin-left: 1.5rem;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: #e2e8f0; }
+
+        .container {
+            max-width: 480px;
+            margin: 4rem auto;
+            padding: 0 1rem;
+        }
+
+        .card {
+            background: #1a1d27;
+            border: 1px solid #2d3148;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            margin-bottom: 1.5rem;
+            color: #f1f5f9;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 0.4rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        textarea {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            background: #0f1117;
+            border: 1px solid #2d3148;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+            resize: vertical;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #7c6ff7;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: #7c6ff7;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: background 0.2s;
+        }
+
+        .btn:hover { background: #6457e8; }
+
+        .link-text {
+            text-align: center;
+            margin-top: 1.2rem;
+            font-size: 0.875rem;
+            color: #64748b;
+        }
+
+        .link-text a { color: #7c6ff7; text-decoration: none; }
+        .link-text a:hover { text-decoration: underline; }
+
+        .messages { margin-bottom: 1rem; }
+
+        .message {
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .message.success { background: #14532d; color: #86efac; border: 1px solid #166534; }
+        .message.error   { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+        .message.info    { background: #1e3a5f; color: #93c5fd; border: 1px solid #1e40af; }
+
+        .errorlist {
+            list-style: none;
+            color: #fca5a5;
+            font-size: 0.8rem;
+            margin-top: 0.3rem;
+        }
+        .container {
+            max-width: 960px;    /* ← change from 480px to 960px */
+            margin: 4rem auto;
+            padding: 0 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    {% load static %}
+    <a href="{% url 'dashboard' %}" style="text-decoration: none;">
+        <img
+            src="{% static 'images/logo.png' %}"
+            alt="EdgeLock"
+            style="height: 160px; width: auto;"
+        >
+    </a>
+    <div class="nav-links">
+        {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}">Dashboard</a>
+            <a href="{% url 'rules' %}">Rules</a>
+            <a href="{% url 'trade_session' %}">Log Session</a>
+            <a href="{% url 'session_history' %}">History</a>
+            <a href="{% url 'discipline_chart' %}">Chart</a>
+            <a href="{% url 'support' %}">Support</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container">
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>

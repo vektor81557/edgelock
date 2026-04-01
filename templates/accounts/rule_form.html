@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}— {{ title }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ title }}</h2>
+    <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1.5rem;">
+        {% if rule %}Editing an existing rule.{% else %}Define a new trading rule.{% endif %}
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="id_main_rule">Main Rule</label>
+            {{ form.main_rule }}
+            {{ form.main_rule.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_alternative_rule">Alternative Rule <span style="color:#475569">(optional)</span></label>
+            {{ form.alternative_rule }}
+            {{ form.alternative_rule.errors }}
+        </div>
+
+        <button type="submit" class="btn">
+            {% if rule %}Save Changes{% else %}Create Rule{% endif %}
+        </button>
+    </form>
+
+    <p class="link-text">
+        <a href="{% url 'rules' %}">← Back to rules</a>
+    </p>
+</div>
+{% endblock %}

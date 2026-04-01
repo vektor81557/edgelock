@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}— Upload Chart{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Upload Chart</h2>
+    <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1.5rem;">
+        Add a trading chart to your setup journal.
+    </p>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label for="id_title">Title</label>
+            {{ form.title }}
+            {{ form.title.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_note">Note</label>
+            {{ form.note }}
+            {{ form.note.errors }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_image">Chart Image</label>
+            {{ form.image }}
+            {{ form.image.errors }}
+        </div>
+
+        <button type="submit" class="btn" style="margin-top: 1rem;">Upload</button>
+    </form>
+
+    <p class="link-text" style="margin-top: 1.2rem;">
+        <a href="{% url 'dashboard' %}">← Back to dashboard</a>
+    </p>
+</div>
+{% endblock %}

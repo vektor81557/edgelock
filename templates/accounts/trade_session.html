@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}— Log Session{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Log a Trade Session</h2>
+    <p style="color: #64748b; font-size: 0.85rem; margin-bottom: 1.5rem;">
+        Check every rule you followed during this trade or session.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem;">
+            {% for rule in rules %}
+            <label style="
+                display: flex;
+                align-items: flex-start;
+                gap: 0.9rem;
+                background: #0f1117;
+                border: 1px solid #2d3148;
+                border-radius: 10px;
+                padding: 1rem;
+                cursor: pointer;
+                transition: border-color 0.2s;
+            ">
+                <input
+                    type="checkbox"
+                    name="rule_{{ rule.pk }}"
+                    style="
+                        margin-top: 0.2rem;
+                        width: 16px;
+                        height: 16px;
+                        accent-color: #7c6ff7;
+                        flex-shrink: 0;
+                        cursor: pointer;
+                    "
+                >
+                <div>
+                    <p style="font-size: 0.9rem; color: #f1f5f9; line-height: 1.5;">
+                        {{ rule.main_rule }}
+                    </p>
+                    {% if rule.alternative_rule %}
+                    <p style="font-size: 0.8rem; color: #64748b; margin-top: 0.3rem;">
+                        Alt: {{ rule.alternative_rule }}
+                    </p>
+                    {% endif %}
+                    {% if rule.is_locked %}
+                    <span style="
+                        font-size: 0.7rem;
+                        background: #3b1f6e;
+                        color: #c4b5fd;
+                        padding: 0.15rem 0.5rem;
+                        border-radius: 10px;
+                        margin-top: 0.4rem;
+                        display: inline-block;
+                    ">Locked</span>
+                    {% endif %}
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+
+        <!-- Live counter -->
+        <div style="
+            background: #0f1117;
+            border: 1px solid #2d3148;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        ">
+            <span style="font-size: 0.85rem; color: #64748b;">Rules checked</span>
+            <span id="counter" style="font-size: 1.1rem; font-weight: 600; color: #7c6ff7;">
+                0 / {{ rules.count }}
+            </span>
+        </div>
+
+        <button type="submit" class="btn">Submit Session</button>
+    </form>
+
+    <p class="link-text">
+        <a href="{% url 'session_history' %}">View session history →</a>
+    </p>
+</div>
+
+<script>
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    const counter    = document.getElementById('counter');
+    const total      = {{ rules.count }};
+
+    function updateCounter() {
+        const checked = document.querySelectorAll('input[type="checkbox"]:checked').length;
+        counter.textContent = checked + ' / ' + total;
+        counter.style.color = checked === total ? '#86efac' : '#7c6ff7';
+    }
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', () => {
+            cb.closest('label').style.borderColor = cb.checked ? '#7c6ff7' : '#2d3148';
+            updateCounter();
+        });
+    });
+</script>
+{% endblock %}

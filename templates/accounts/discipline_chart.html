@@ -1,0 +1,222 @@
+{% extends 'base.html' %}
+{% block title %}— Discipline Chart{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px; margin: 2rem auto; padding: 0 1rem;">
+
+    <!-- Header -->
+    <div style="margin-bottom: 2rem;">
+        <h2 style="margin-bottom: 0.3rem;">Discipline Chart</h2>
+        <p style="color: #64748b; font-size: 0.85rem;">
+            Your rule-following percentage across all logged sessions.
+        </p>
+    </div>
+
+    {% if not sessions %}
+
+    <!-- Empty state -->
+    <div style="
+        background: #1a1d27;
+        border: 1px dashed #2d3148;
+        border-radius: 12px;
+        padding: 4rem 2rem;
+        text-align: center;
+    ">
+        <div style="font-size: 2.5rem;">📉</div>
+        <p style="color: #94a3b8; margin-top: 1rem;">No session data yet.</p>
+        <a href="{% url 'trade_session' %}" style="
+            display: inline-block;
+            margin-top: 1rem;
+            color: #7c6ff7;
+            text-decoration: none;
+            font-size: 0.9rem;
+        ">Log your first session →</a>
+    </div>
+
+    {% else %}
+
+    <!-- Summary stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+
+        <div style="background:#1a1d27; border:1px solid #2d3148; border-radius:10px; padding:1.2rem;">
+            <p style="font-size:0.75rem; color:#64748b; margin-bottom:0.4rem;">TOTAL SESSIONS</p>
+            <p style="font-size:1.6rem; font-weight:700; color:#f1f5f9;">{{ sessions.count }}</p>
+        </div>
+
+        <div style="background:#1a1d27; border:1px solid #2d3148; border-radius:10px; padding:1.2rem;">
+            <p style="font-size:0.75rem; color:#64748b; margin-bottom:0.4rem;">AVERAGE SCORE</p>
+            <p style="font-size:1.6rem; font-weight:700; color:#7c6ff7;" id="avg-score">—</p>
+        </div>
+
+        <div style="background:#1a1d27; border:1px solid #2d3148; border-radius:10px; padding:1.2rem;">
+            <p style="font-size:0.75rem; color:#64748b; margin-bottom:0.4rem;">BEST SESSION</p>
+            <p style="font-size:1.6rem; font-weight:700; color:#86efac;" id="best-score">—</p>
+        </div>
+
+        <div style="background:#1a1d27; border:1px solid #2d3148; border-radius:10px; padding:1.2rem;">
+            <p style="font-size:0.75rem; color:#64748b; margin-bottom:0.4rem;">LATEST SCORE</p>
+            <p style="font-size:1.6rem; font-weight:700; color:#fcd34d;" id="latest-score">—</p>
+        </div>
+
+    </div>
+
+    <!-- Chart card -->
+    <div style="
+        background: #1a1d27;
+        border: 1px solid #2d3148;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    ">
+        <canvas id="disciplineChart" height="100"></canvas>
+    </div>
+
+    <!-- Session table -->
+    <div style="
+        background: #1a1d27;
+        border: 1px solid #2d3148;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 2rem;
+    ">
+        <table style="width:100%; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 1px solid #2d3148;">
+                    <th style="text-align:left; padding:0.9rem 1.2rem; font-size:0.75rem; color:#64748b; font-weight:500;">DATE</th>
+                    <th style="text-align:left; padding:0.9rem 1.2rem; font-size:0.75rem; color:#64748b; font-weight:500;">FOLLOWED</th>
+                    <th style="text-align:left; padding:0.9rem 1.2rem; font-size:0.75rem; color:#64748b; font-weight:500;">TOTAL</th>
+                    <th style="text-align:left; padding:0.9rem 1.2rem; font-size:0.75rem; color:#64748b; font-weight:500;">SCORE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for session in sessions %}
+                <tr style="border-bottom: 1px solid #1e2235;">
+                    <td style="padding:0.85rem 1.2rem; font-size:0.875rem; color:#94a3b8;">
+                        {{ session.date|date:"N j, Y" }}
+                    </td>
+                    <td style="padding:0.85rem 1.2rem; font-size:0.875rem; color:#f1f5f9;">
+                        {{ session.followed_rules }}
+                    </td>
+                    <td style="padding:0.85rem 1.2rem; font-size:0.875rem; color:#f1f5f9;">
+                        {{ session.total_rules }}
+                    </td>
+                    <td style="padding:0.85rem 1.2rem;">
+                        <span style="
+                            font-size:0.82rem;
+                            font-weight:700;
+                            padding:0.2rem 0.65rem;
+                            border-radius:20px;
+                            {% if session.percentage_score >= 80 %}
+                                background:#14532d; color:#86efac;
+                            {% elif session.percentage_score >= 50 %}
+                                background:#1c1a10; color:#fcd34d;
+                            {% else %}
+                                background:#450a0a; color:#fca5a5;
+                            {% endif %}
+                        ">
+                            {{ session.percentage_score }}%
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% endif %}
+
+    <div style="margin-top: 1rem;">
+        <a href="{% url 'dashboard' %}" style="color:#64748b; font-size:0.85rem; text-decoration:none;">
+            ← Back to dashboard
+        </a>
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script>
+    const labels = {{ labels|safe }};
+    const scores = {{ scores|safe }};
+
+    // Summary stat calculations
+    if (scores.length > 0) {
+        const avg    = scores.reduce((a, b) => a + b, 0) / scores.length;
+        const best   = Math.max(...scores);
+        const latest = scores[scores.length - 1];
+
+        document.getElementById('avg-score').textContent    = avg.toFixed(1) + '%';
+        document.getElementById('best-score').textContent   = best.toFixed(1) + '%';
+        document.getElementById('latest-score').textContent = latest.toFixed(1) + '%';
+    }
+
+    // Color each point based on score
+    const pointColors = scores.map(score => {
+        if (score >= 80) return '#86efac';
+        if (score >= 50) return '#fcd34d';
+        return '#fca5a5';
+    });
+
+    const ctx = document.getElementById('disciplineChart').getContext('2d');
+
+    // Gradient fill under the line
+    const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+    gradient.addColorStop(0,   'rgba(124, 111, 247, 0.35)');
+    gradient.addColorStop(1,   'rgba(124, 111, 247, 0.0)');
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label:                'Discipline %',
+                data:                 scores,
+                borderColor:          '#7c6ff7',
+                backgroundColor:      gradient,
+                pointBackgroundColor: pointColors,
+                pointBorderColor:     pointColors,
+                pointRadius:          6,
+                pointHoverRadius:     9,
+                borderWidth:          2.5,
+                tension:              0.4,
+                fill:                 true,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#1a1d27',
+                    borderColor:     '#2d3148',
+                    borderWidth:     1,
+                    titleColor:      '#94a3b8',
+                    bodyColor:       '#f1f5f9',
+                    padding:         12,
+                    callbacks: {
+                        label: ctx => ' ' + ctx.parsed.y.toFixed(1) + '% followed'
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    grid:  { color: '#1e2235' },
+                    ticks: { color: '#64748b', font: { size: 11 } }
+                },
+                y: {
+                    min:   0,
+                    max:   100,
+                    grid:  { color: '#1e2235' },
+                    ticks: {
+                        color:    '#64748b',
+                        font:     { size: 11 },
+                        callback: val => val + '%'
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block title %}— Session History{% endblock %}
+
+{% block content %}
+<div style="max-width: 760px; margin: 2rem auto; padding: 0 1rem;">
+
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h2 style="margin-bottom: 0.3rem;">Session History</h2>
+            <p style="color: #64748b; font-size: 0.85rem;">
+                 {{ sessions|length }} session{{ sessions|length|pluralize }} recorded
+            </p>
+        </div>
+        <a href="{% url 'trade_session' %}" style="
+            background: #7c6ff7;
+            color: #fff;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        ">+ Log Session</a>
+    </div>
+
+    <!-- Empty state -->
+    {% if not sessions %}
+    <div style="
+        background: #1a1d27;
+        border: 1px dashed #2d3148;
+        border-radius: 12px;
+        padding: 4rem 2rem;
+        text-align: center;
+    ">
+        <div style="font-size: 2.5rem;">📊</div>
+        <p style="color: #94a3b8; margin-top: 1rem;">No sessions logged yet.</p>
+        <a href="{% url 'trade_session' %}" style="
+            display: inline-block;
+            margin-top: 1rem;
+            color: #7c6ff7;
+            text-decoration: none;
+            font-size: 0.9rem;
+        ">Log your first session →</a>
+    </div>
+
+    {% else %}
+
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for item in sessions %}
+        {% with session=item.session missed=item.missed %}
+        <div style="
+            background: #1a1d27;
+            border: 1px solid #2d3148;
+            border-radius: 12px;
+            padding: 1.25rem 1.5rem;
+        ">
+            <!-- Top row -->
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <span style="font-size: 0.85rem; color: #94a3b8;">
+                    {{ session.date|date:"N j, Y · g:i A" }}
+                </span>
+
+                {% if session.percentage_score >= 80 %}
+                <span style="font-size:0.85rem; font-weight:700; padding:0.3rem 0.8rem; border-radius:20px; background:#14532d; color:#86efac;">
+                    {{ session.percentage_score }}%
+                </span>
+                {% elif session.percentage_score >= 50 %}
+                <span style="font-size:0.85rem; font-weight:700; padding:0.3rem 0.8rem; border-radius:20px; background:#1c1a10; color:#fcd34d;">
+                    {{ session.percentage_score }}%
+                </span>
+                {% else %}
+                <span style="font-size:0.85rem; font-weight:700; padding:0.3rem 0.8rem; border-radius:20px; background:#450a0a; color:#fca5a5;">
+                    {{ session.percentage_score }}%
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Progress bar -->
+            <div style="background:#0f1117; border-radius:999px; height:8px; overflow:hidden; margin-bottom:1rem;">
+                {% if session.percentage_score >= 80 %}
+                <div style="height:100%; width:{{ session.percentage_score }}%; background:#86efac; border-radius:999px;"></div>
+                {% elif session.percentage_score >= 50 %}
+                <div style="height:100%; width:{{ session.percentage_score }}%; background:#fcd34d; border-radius:999px;"></div>
+                {% else %}
+                <div style="height:100%; width:{{ session.percentage_score }}%; background:#fca5a5; border-radius:999px;"></div>
+                {% endif %}
+            </div>
+
+            <!-- Stats row -->
+            <div style="display: flex; gap: 2rem;">
+                <div>
+                    <p style="font-size:0.75rem; color:#64748b; margin-bottom:0.2rem;">FOLLOWED</p>
+                    <p style="font-size:1rem; font-weight:600; color:#f1f5f9;">{{ session.followed_rules }}</p>
+                </div>
+                <div>
+                    <p style="font-size:0.75rem; color:#64748b; margin-bottom:0.2rem;">TOTAL RULES</p>
+                    <p style="font-size:1rem; font-weight:600; color:#f1f5f9;">{{ session.total_rules }}</p>
+                </div>
+                <div>
+                    <p style="font-size:0.75rem; color:#64748b; margin-bottom:0.2rem;">MISSED</p>
+                    <p style="font-size:1rem; font-weight:600; color:#fca5a5;">{{ missed }}</p>
+                </div>
+            </div>
+
+            <!-- Rules followed detail -->
+            {% if session.rules_followed.all %}
+            <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid #2d3148;">
+                <p style="font-size:0.75rem; color:#64748b; margin-bottom:0.5rem;">RULES FOLLOWED</p>
+                <div style="display:flex; flex-direction:column; gap:0.3rem;">
+                    {% for rule in session.rules_followed.all %}
+                    <p style="font-size:0.82rem; color:#86efac;">
+                        ✓ {{ rule.main_rule|truncatechars:80 }}
+                    </p>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+        {% endwith %}
+    {% endfor %}
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 2rem;">
+        <a href="{% url 'dashboard' %}" style="color:#64748b; font-size:0.85rem; text-decoration:none;">
+            ← Back to dashboard
+        </a>
+    </div>
+
+</div>
+{% endblock %}
